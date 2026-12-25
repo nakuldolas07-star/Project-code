@@ -61,19 +61,7 @@ See [`netscan_explained.md`](netscan_explained.md) for a line-by-line explanatio
 
 Only scan networks you own or have explicit permission to test. Port scanning someone else's network can be illegal in many countries.
 
-## Uploading to GitHub
 
-1. Create a new repository on [github.com](https://github.com) (click **New**). Leave "Add a README" unchecked.
-2. In a terminal, go to the folder containing these files and run:
-
-```bash
-git init
-git add netscan.py netscan_explained.md README.md
-git commit -m "Add netscan network scanner"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/netscan.git
-git push -u origin main
-```
 
 Replace `YOUR-USERNAME` with your GitHub username. If Git asks you to log in, use a personal access token from GitHub's Settings page as the password.
 
