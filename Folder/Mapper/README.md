@@ -61,10 +61,3 @@ See [`netscan_explained.md`](netscan_explained.md) for a line-by-line explanatio
 
 Only scan networks you own or have explicit permission to test. Port scanning someone else's network can be illegal in many countries.
 
-
-
-Replace `YOUR-USERNAME` with your GitHub username. If Git asks you to log in, use a personal access token from GitHub's Settings page as the password.
-
-## License
-
-MIT (or choose another license on GitHub when creating the repository).
