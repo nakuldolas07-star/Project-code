@@ -1,41 +1,23 @@
-import subprocess,sys,socket,ipaddress,platform
+import sys,os,socket,ipaddress
 from concurrent.futures import ThreadPoolExecutor
 
-if len(sys.argv)<2 :
-    print("use it like:  python sweep.py 192.168.1.0/24")
-    sys.exit()
+try:
+    net=ipaddress.ip_network(sys.argv[1],strict=False)
+except:
+    sys.exit("use it like: python sweep.py 192.168.1.0/24")
 
-try :
-    n  =  ipaddress.ip_network(sys.argv[1],strict=False)
-except :
-    print("bad network, try something like 192.168.1.0/24")
-    sys.exit()
+opt={"win32":'-n 1 -w 1000 %s | find "TTL="',"darwin":"-c 1 -W 1000 %s"}.get(sys.platform,"-c 1 -W 1 %s")
+cmd="ping "+opt+" >"+os.devnull+" 2>&1"
 
-if platform.system()  ==  "Windows" :
-    c  =  ["ping","-n","1","-w","1000"]
-else :
-    c  =  ["ping","-c","1","-W","1"]
+def check(ip):
+    if os.system(cmd%ip)==0:
+        try:
+            return ip,socket.gethostbyaddr(str(ip))[0]
+        except:
+            return ip,""
 
-up  =  []
-
-def check(ip) :
-    ip  =  str(ip)
-    r  =  subprocess.run(c+[ip] , stdout=subprocess.DEVNULL , stderr=subprocess.DEVNULL)
-    if r.returncode  ==  0 :
-        try :
-            name  =  socket.gethostbyaddr(ip)[0]
-        except :
-            name  =  ""
-        up.append( (ipaddress.ip_address(ip),name) )
-
-print("sweeping",n,"...")
-
-with ThreadPoolExecutor(100) as x :
-    x.map(check , n.hosts())
-
-up.sort()
-
-for ip,name in up :
-    print("[+]",ip,"is up   ",name)
-
+print("sweeping",net,"...")
+up=[r for r in ThreadPoolExecutor(100).map(check,net.hosts()) if r]
+for ip,name in up:
+    print("[+]",ip,"is up  ",name)
 print("done,",len(up),"hosts up")
